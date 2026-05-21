@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>Jira AI 통합 도우미 설정</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: #F3F4F6;
+  color: #111827;
+  min-height: 100vh;
+}
+.header {
+  background: #7C3AED;
+  color: white;
+  padding: 14px 32px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.header h1 { font-size: 16px; font-weight: 600; }
+.header .save-top {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.saved-msg-top { color: #A7F3D0; font-size: 13px; display: none; }
+
+.container { max-width: 860px; margin: 28px auto; padding: 0 24px 60px; }
+
+/* 탭 */
+.tabs { display: flex; gap: 0; margin-bottom: 24px; background: #fff; border-radius: 10px; border: 1px solid #E5E7EB; overflow: hidden; }
+.tab-btn {
+  flex: 1;
+  padding: 13px;
+  font-size: 13px;
+  font-weight: 500;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: #6B7280;
+  border-bottom: 2px solid transparent;
+  transition: all 0.15s;
+}
+.tab-btn.active { color: #7C3AED; border-bottom-color: #7C3AED; background: #FAFAFA; }
+.tab-btn:hover:not(.active) { background: #F9FAFB; }
+
+.tab-pane { display: none; }
+.tab-pane.active { display: block; }
+
+/* 카드 */
+.card {
+  background: #fff;
+  border-radius: 10px;
+  border: 1px solid #E5E7EB;
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+.card-header {
+  padding: 14px 20px;
+  border-bottom: 1px solid #E5E7EB;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.card-header h2 { font-size: 14px; font-weight: 600; }
+.card-body { padding: 20px; }
+.section-desc { font-size: 13px; color: #6B7280; margin-bottom: 16px; line-height: 1.6; }
+
+/* API 키 필드 */
+.api-field { margin-bottom: 18px; }
+.api-field:last-child { margin-bottom: 0; }
+.api-field label { display: block; font-size: 13px; font-weight: 500; color: #374151; margin-bottom: 6px; }
+.api-field .input-row { display: flex; gap: 8px; }
+.api-field input {
+  flex: 1;
+  padding: 9px 12px;
+  border: 1px solid #D1D5DB;
+  border-radius: 7px;
+  font-size: 13px;
+  color: #111827;
+  background: #fff;
+  font-family: 'SF Mono', 'Fira Mono', monospace;
+}
+.api-field input:focus { outline: none; border-color: #7C3AED; box-shadow: 0 0 0 3px rgba(124,58,237,0.1); }
+.api-field .hint { font-size: 11px; color: #9CA3AF; margin-top: 4px; }
+.api-field .hint a { color: #7C3AED; text-decoration: none; }
+.btn-toggle-vis {
+  padding: 9px 12px;
+  border: 1px solid #D1D5DB;
+  border-radius: 7px;
+  background: #F9FAFB;
+  cursor: pointer;
+  font-size: 13px;
+  color: #6B7280;
+  flex-shrink: 0;
+}
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  margin-left: 8px;
+}
+.status-pill.ok { background: #D1FAE5; color: #065F46; }
+.status-pill.err { background: #FEE2E2; color: #991B1B; }
+.status-pill.none { background: #F3F4F6; color: #6B7280; }
+
+/* 직무 그룹 카드 */
+.group-card {
+  background: #fff;
+  border: 1px solid #E5E7EB;
+  border-radius: 10px;
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+.group-card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: #FAFAFA;
+  border-bottom: 1px solid #E5E7EB;
+  cursor: pointer;
+  user-select: none;
+}
+.group-card-header:hover { background: #F3F4F6; }
+.group-badge {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 6px;
+  letter-spacing: 0.3px;
+  min-width: 56px;
+  text-align: center;
+}
+.group-name { font-size: 13px; font-weight: 600; color: #111827; flex: 1; }
+.group-epic-preview { font-size: 11px; color: #9CA3AF; }
+.group-toggle { font-size: 12px; color: #9CA3AF; transition: transform 0.2s; }
+.group-toggle.open { transform: rotate(180deg); }
+.group-card-body { padding: 16px; display: none; }
+.group-card-body.open { display: block; }
+
+.field-row { display: flex; gap: 10px; margin-bottom: 12px; align-items: flex-start; }
+.field-row .field-label { font-size: 12px; font-weight: 500; color: #374151; width: 100px; flex-shrink: 0; padding-top: 9px; }
+.field-row input, .field-row select {
+  flex: 1;
+  padding: 8px 11px;
+  border: 1px solid #D1D5DB;
+  border-radius: 7px;
+  font-size: 13px;
+  color: #111827;
+  background: #fff;
+}
+.field-row input:focus, .field-row select:focus { outline: none; border-color: #7C3AED; }
+.field-row textarea {
+  flex: 1;
+  padding: 8px 11px;
+  border: 1px solid #D1D5DB;
+  border-radius: 7px;
+  font-size: 13px;
+  min-height: 70px;
+  resize: vertical;
+  font-family: inherit;
+  line-height: 1.5;
+}
+.field-row textarea:focus { outline: none; border-color: #7C3AED; }
+.field-hint { font-size: 11px; color: #9CA3AF; margin-top: 3px; }
+
+/* 문서 타입 태그 */
+.doc-type-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.doc-type-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid #E5E7EB;
+  background: #F9FAFB;
+  color: #374151;
+  cursor: pointer;
+}
+.doc-type-tag.selected { background: #EDE9FE; border-color: #A78BFA; color: #5B21B6; }
+.doc-type-tag input[type=checkbox] { display: none; }
+
+/* 추가 버튼들 */
+.btn-add-group {
+  width: 100%;
+  padding: 11px;
+  background: #F5F3FF;
+  color: #5B21B6;
+  border: 1px dashed #A78BFA;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.btn-add-group:hover { background: #EDE9FE; }
+.btn-remove-group {
+  margin-left: auto;
+  background: none;
+  border: none;
+  color: #EF4444;
+  cursor: pointer;
+  font-size: 18px;
+  padding: 0 4px;
+  line-height: 1;
+}
+
+/* 하단 저장 */
+.footer-actions {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #fff;
+  border-top: 1px solid #E5E7EB;
+  padding: 12px 32px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  z-index: 99;
+}
+.btn-save {
+  background: #7C3AED;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 28px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.btn-save:hover { background: #6D28D9; }
+.btn-reset {
+  background: #fff;
+  color: #374151;
+  border: 1px solid #D1D5DB;
+  border-radius: 8px;
+  padding: 10px 20px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.btn-reset:hover { background: #F9FAFB; }
+.saved-msg { color: #059669; font-size: 13px; display: none; margin-right: auto; }
+
+/* 색상 뱃지 프리셋 */
+.color-presets { display: flex; gap: 6px; flex-wrap: wrap; }
+.color-preset {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 2px solid transparent;
+}
+.color-preset.selected { border-color: #111827; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+    <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+    <path d="M2 17l10 5 10-5M2 12l10 5 10-5"/>
+  </svg>
+  <h1>Jira AI 통합 도우미 — 설정</h1>
+  <div class="save-top">
+    <span class="saved-msg-top" id="saved-msg-top">✓ 저장됨</span>
+    <button class="btn-save" id="save-btn-top" style="padding:7px 20px;font-size:13px;">저장</button>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="api">🔑 API 키 설정</button>
+    <button class="tab-btn" data-tab="groups">📋 직무 그룹 설정</button>
+    <button class="tab-btn" data-tab="prompt">🧠 AI 프롬프트</button>
+  </div>
+
+  <!-- ── TAB 1: API 키 ── -->
+  <div class="tab-pane active" id="tab-api">
+    <div class="card">
+      <div class="card-header"><h2>Claude API Key</h2></div>
+      <div class="card-body">
+        <div class="api-field">
+          <label>
+            API Key
+            <span class="status-pill none" id="claude-status">미설정</span>
+          </label>
+          <div class="input-row">
+            <input type="password" id="claude-key" placeholder="sk-ant-api03-..." />
+            <button class="btn-toggle-vis" data-target="claude-key">👁</button>
+          </div>
+          <div class="hint">발급: <a href="https://console.anthropic.com/settings/keys" target="_blank">console.anthropic.com</a> → API Keys → Create Key</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h2>Atlassian (Jira) API Token</h2></div>
+      <div class="card-body">
+        <p class="section-desc">Jira REST API 호출 시 사용됩니다. 현재 로그인 세션으로 동작하지 않을 경우 설정하세요.</p>
+        <div class="api-field">
+          <label>Jira 계정 이메일</label>
+          <div class="input-row">
+            <input type="text" id="jira-email" placeholder="your@email.com" />
+          </div>
+        </div>
+        <div class="api-field">
+          <label>
+            Atlassian API Token
+            <span class="status-pill none" id="jira-status">미설정</span>
+          </label>
+          <div class="input-row">
+            <input type="password" id="jira-token" placeholder="ATATT3..." />
+            <button class="btn-toggle-vis" data-target="jira-token">👁</button>
+          </div>
+          <div class="hint">발급: <a href="https://id.atlassian.com/manage-profile/security/api-tokens" target="_blank">id.atlassian.com</a> → API tokens → Create</div>
+        </div>
+        <div class="api-field">
+          <label>Jira 도메인</label>
+          <div class="input-row">
+            <input type="text" id="jira-domain" placeholder="yourcompany.atlassian.net" />
+          </div>
+          <div class="hint">예: yourcompany.atlassian.net (https:// 제외)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h2>Confluence 연동 <span style="font-size:12px;font-weight:400;color:#9CA3AF;">(Release 요약 페이지 자동 생성용)</span></h2></div>
+      <div class="card-body">
+        <p class="section-desc">
+          Jira Release 상세 페이지에서 <strong>"Confluence 요약 작성"</strong> 버튼으로 직무별 티켓 요약을 자동 게시합니다.<br>
+          Confluence는 Jira와 동일한 도메인(<code>*.atlassian.net/wiki</code>)을 사용하며 인증도 Jira API 토큰을 공유합니다.
+        </p>
+        <div class="api-field">
+          <label>Confluence Space Key <span style="color:#EF4444;">*</span></label>
+          <div class="input-row">
+            <input type="text" id="confluence-space-key" placeholder="예: DEV, ENG, RELEASE" style="text-transform:uppercase;" />
+          </div>
+          <div class="hint">Confluence Space 진입 시 URL의 <code>/spaces/<strong>KEY</strong>/...</code> 부분. 대문자 권장.</div>
+        </div>
+        <div class="api-field">
+          <label>Parent 페이지 ID <span style="font-size:11px;color:#9CA3AF;font-weight:400;">(선택 — 비우면 Space 루트에 생성)</span></label>
+          <div class="input-row">
+            <input type="text" id="confluence-parent-id" placeholder="예: 123456789" />
+          </div>
+          <div class="hint">"릴리즈 노트" 같은 폴더 페이지 ID. URL <code>/pages/<strong>123456</strong>/제목</code> 부분.</div>
+        </div>
+        <div class="api-field" style="margin-bottom:0;">
+          <label>Confluence 도메인 <span style="font-size:11px;color:#9CA3AF;font-weight:400;">(비우면 Jira 도메인 사용)</span></label>
+          <div class="input-row">
+            <input type="text" id="confluence-domain" placeholder="기본: Jira와 같은 도메인" />
+          </div>
+          <div class="hint">일반적으로 Jira와 같은 사이트라 비워두면 됩니다. 별도 사이트면 입력.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h2>Google Sheets 연동 <span style="font-size:12px;font-weight:400;color:#9CA3AF;">(선택)</span></h2></div>
+      <div class="card-body">
+
+        <!-- 옵션 A: Service Account (사설 시트, 권장) -->
+        <div style="margin-bottom:24px;padding:14px 16px;background:#F0F9FF;border:1px solid #BAE6FD;border-radius:8px;">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+            <strong style="color:#075985;font-size:13px;">🔐 Service Account (권장 — 사설 시트)</strong>
+            <span class="status-pill none" id="sa-status">미설정</span>
+          </div>
+          <p style="font-size:12px;color:#475569;margin-bottom:10px;line-height:1.6;">
+            GCP 서비스 계정 JSON 키 전체를 붙여넣으세요.<br>
+            <strong>준비:</strong> GCP Console → IAM → 서비스 계정 → 키 → 새 키 만들기(JSON) → 다운로드한 JSON 파일 내용을 전체 복사
+          </p>
+          <textarea
+            id="google-sa-json"
+            placeholder='{
+  "type": "service_account",
+  "project_id": "...",
+  "private_key_id": "...",
+  "private_key": "-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n",
+  "client_email": "agent-test@xxx.iam.gserviceaccount.com",
+  ...
+}'
+            style="
+              width:100%;
+              min-height:120px;
+              padding:10px 12px;
+              border:1px solid #BAE6FD;
+              border-radius:6px;
+              font-size:11px;
+              font-family:'SF Mono','Fira Mono',monospace;
+              line-height:1.5;
+              resize:vertical;
+              background:#fff;
+            "></textarea>
+          <div id="sa-feedback" style="margin-top:10px;font-size:12px;line-height:1.6;"></div>
+          <div style="margin-top:10px;padding:10px 12px;background:#FEF3C7;border:1px solid #FCD34D;border-radius:6px;font-size:12px;color:#78350F;">
+            <strong>⚠️ 시트 공유 필수:</strong> 분석할 Google Sheets를 위 <code id="sa-email-inline" style="background:#fff;padding:1px 5px;border-radius:3px;">(JSON 등록 후 표시됨)</code> 에 <strong>뷰어 권한</strong>으로 공유하세요.<br>
+            또한 GCP에서 Google Sheets API가 활성화되어 있어야 합니다.
+          </div>
+        </div>
+
+        <!-- 옵션 B: API Key (공개 시트만) -->
+        <div class="api-field" style="margin-bottom:0;">
+          <label>
+            API Key <span style="font-size:11px;color:#9CA3AF;font-weight:400;">(공개 시트 전용, 폴백)</span>
+            <span class="status-pill none" id="google-status">미설정</span>
+          </label>
+          <div class="input-row">
+            <input type="password" id="google-key" placeholder="AIzaSy..." />
+            <button class="btn-toggle-vis" data-target="google-key">👁</button>
+          </div>
+          <div class="hint">
+            발급: <a href="https://console.cloud.google.com" target="_blank">console.cloud.google.com</a> → API 및 서비스 → 사용자 인증 정보.
+            API Key는 <strong>"링크가 있는 모든 사용자 보기"</strong>로 공유된 시트만 접근 가능.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TAB 2: 직무 그룹 ── -->
+  <div class="tab-pane" id="tab-groups">
+    <div class="card">
+      <div class="card-header">
+        <h2>직무 그룹 설정</h2>
+      </div>
+      <div class="card-body" style="padding-bottom:8px;">
+        <p class="section-desc">
+          각 직무 그룹은 <strong>ID(프리픽스)</strong>, <strong>에픽 Epic 키</strong>, <strong>문서 타입 매핑</strong>으로 구성됩니다.<br>
+          스토리 제목·PDF 파일명의 키워드로 그룹이 결정됩니다. 같은 키워드가 여러 그룹(예: APP·WEB의 "서비스")에 있으면 각 그룹에 동일 티켓이 복제됩니다.
+        </p>
+      </div>
+    </div>
+
+    <div id="groups-container"></div>
+
+    <button class="btn-add-group" id="add-group-btn">
+      <span style="font-size:18px;">+</span> 직무 그룹 추가
+    </button>
+  </div>
+
+  <!-- ── TAB 3: AI 프롬프트 ── -->
+  <div class="tab-pane" id="tab-prompt">
+    <div class="card">
+      <div class="card-header" style="justify-content:space-between;">
+        <h2>기본 프롬프트 템플릿 (편집 가능)</h2>
+        <button id="reset-prompt-template-btn" type="button"
+          style="background:#fff;color:#374151;border:1px solid #D1D5DB;border-radius:6px;padding:6px 12px;font-size:12px;cursor:pointer;">
+          기본값으로 되돌리기
+        </button>
+      </div>
+      <div class="card-body">
+        <p class="section-desc">
+          Claude에게 매 호출 시 전달되는 시스템 프롬프트입니다. <code>{{변수}}</code>는 런타임에 자동 치환됩니다.<br>
+          지원 변수: <code>{{issueTitle}}</code>, <code>{{coreTitle}}</code>, <code>{{groupDesc}}</code>,
+          <code>{{allowedIds}}</code>, <code>{{modeLabel}}</code>, <code>{{modeInstructions}}</code>,
+          <code>{{descriptionHint}}</code>
+        </p>
+        <textarea
+          id="base-prompt-template"
+          spellcheck="false"
+          style="
+            width:100%;
+            min-height:360px;
+            padding:14px 16px;
+            border:1px solid #D1D5DB;
+            border-radius:8px;
+            font-size:12.5px;
+            font-family:'SF Mono','Fira Mono',monospace;
+            line-height:1.6;
+            resize:vertical;
+            background:#FAFAFA;
+            color:#0F172A;
+          "></textarea>
+        <div class="field-hint" style="margin-top:8px;">
+          저장 후 Jira 페이지에서 AI 버튼을 누르면 즉시 반영됩니다 (페이지 새로고침 불필요).
+          편집 내용이 기본값과 동일하면 빈 값으로 저장되어 향후 기본값 업데이트가 자동 반영됩니다.
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h2>추가 지시사항 (사용자 정의)</h2></div>
+      <div class="card-body">
+        <p class="section-desc">
+          위 기본 프롬프트의 끝에 자동으로 덧붙여집니다. 비워두면 추가되지 않습니다.<br>
+          예: <em>"각 티켓의 description은 한국어 존댓말로 작성하세요"</em>, <em>"우선순위는 모두 Medium으로 통일하세요"</em>, <em>"테스트 항목이 있는 페이지는 QA 그룹으로 배정하세요"</em>
+        </p>
+        <textarea
+          id="custom-prompt-addition"
+          placeholder="여기에 추가 지시사항을 작성하세요…"
+          style="
+            width:100%;
+            min-height:120px;
+            padding:12px 14px;
+            border:1px solid #D1D5DB;
+            border-radius:8px;
+            font-size:13px;
+            font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            line-height:1.6;
+            resize:vertical;
+          "></textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h2>최종 프롬프트 미리보기</h2></div>
+      <div class="card-body">
+        <p class="section-desc">
+          위 편집기의 템플릿과 추가 지시사항이 결합된 최종 프롬프트입니다.
+          실제 호출 시에는 <code>{{변수}}</code>가 스토리 티켓의 실제 값으로 치환됩니다.
+        </p>
+        <pre id="prompt-preview" style="
+          background:#0F172A;
+          color:#E2E8F0;
+          padding:16px 18px;
+          border-radius:8px;
+          font-family:'SF Mono','Fira Mono',monospace;
+          font-size:12px;
+          line-height:1.6;
+          overflow-x:auto;
+          white-space:pre-wrap;
+          word-break:break-word;
+          max-height:420px;
+          overflow-y:auto;
+        "></pre>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer-actions">
+  <span class="saved-msg" id="saved-msg">✓ 저장되었습니다</span>
+  <button class="btn-reset" id="reset-btn">기본값으로 초기화</button>
+  <button class="btn-save" id="save-btn">저장</button>
+</div>
+
+<script src="options.js"></script>
+</body>
+</html>

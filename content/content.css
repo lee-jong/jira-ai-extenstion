@@ -1,0 +1,289 @@
+/* content/content.css */
+
+/* AI 버튼 — Jira 액션 영역에 어울리되 클릭 타깃이 작지 않도록 크기 업 */
+#jira-ai-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  color: #5B21B6;
+  border: 1px solid #DDD6FE;
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  white-space: nowrap;
+  z-index: 100;
+  margin-left: 8px;
+  height: 32px;
+  line-height: 1;
+  vertical-align: middle;
+}
+#jira-ai-btn:hover { background: #F5F3FF; border-color: #C4B5FD; color: #6D28D9; }
+#jira-ai-btn:active { background: #EDE9FE; }
+#jira-ai-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+#jira-ai-btn.loading { color: #9CA3AF; border-color: #E5E7EB; background: #F9FAFB; cursor: not-allowed; }
+
+/* 결과 패널 오버레이 */
+#jira-ai-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  z-index: 9998;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#jira-ai-panel {
+  background: #fff;
+  border-radius: 12px;
+  width: 680px;
+  max-width: 95vw;
+  max-height: 85vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  z-index: 9999;
+}
+
+#jira-ai-panel .panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 24px;
+  border-bottom: 1px solid #E5E7EB;
+  position: sticky;
+  top: 0;
+  background: #fff;
+  border-radius: 12px 12px 0 0;
+}
+
+#jira-ai-panel .panel-header h2 {
+  font-size: 16px;
+  font-weight: 600;
+  color: #111827;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#jira-ai-panel .panel-close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #6B7280;
+  font-size: 20px;
+  padding: 4px;
+  border-radius: 4px;
+  line-height: 1;
+}
+#jira-ai-panel .panel-close:hover { background: #F3F4F6; }
+
+#jira-ai-panel .panel-body { padding: 20px 24px; }
+
+/* 스텝 표시 */
+.ai-steps {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.ai-step {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #9CA3AF;
+}
+.ai-step.active { color: #7C3AED; font-weight: 500; }
+.ai-step.done { color: #059669; }
+.ai-step-num {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: #E5E7EB;
+  color: #6B7280;
+  font-size: 11px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 600;
+}
+.ai-step.active .ai-step-num { background: #7C3AED; color: #fff; }
+.ai-step.done .ai-step-num { background: #059669; color: #fff; }
+.ai-step-divider { flex: 1; height: 1px; background: #E5E7EB; }
+
+/* 파일 정보 */
+.ai-file-info {
+  background: #F9FAFB;
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ai-file-info .file-icon { font-size: 24px; }
+.ai-file-info .file-meta { flex: 1; }
+.ai-file-info .file-name { font-size: 14px; font-weight: 500; color: #111827; }
+.ai-file-info .file-detail { font-size: 12px; color: #6B7280; margin-top: 2px; }
+.ai-badge-new { background: #D1FAE5; color: #065F46; font-size: 11px; padding: 2px 8px; border-radius: 10px; }
+.ai-badge-prev { background: #F3F4F6; color: #6B7280; font-size: 11px; padding: 2px 8px; border-radius: 10px; }
+
+/* 로딩 */
+.ai-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 32px;
+  color: #6B7280;
+  font-size: 14px;
+}
+.ai-spinner {
+  width: 32px; height: 32px;
+  border: 3px solid #E5E7EB;
+  border-top-color: #7C3AED;
+  border-radius: 50%;
+  animation: jira-ai-spin 0.8s linear infinite;
+}
+@keyframes jira-ai-spin { to { transform: rotate(360deg); } }
+
+/* 티켓 카드들 */
+.ai-tickets-section { margin-top: 4px; }
+.ai-role-group { margin-bottom: 16px; }
+.ai-role-label {
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ai-ticket-card {
+  background: #F9FAFB;
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-bottom: 6px;
+  position: relative;
+}
+.ai-ticket-card .ticket-summary {
+  font-size: 14px;
+  font-weight: 500;
+  color: #111827;
+  margin-bottom: 4px;
+  padding-right: 28px;
+}
+.ai-ticket-card .ticket-desc {
+  font-size: 12px;
+  color: #6B7280;
+  line-height: 1.5;
+}
+.ai-ticket-card .ticket-meta {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+.ai-ticket-card .ticket-tag {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: #EDE9FE;
+  color: #5B21B6;
+}
+.ai-ticket-card .ticket-remove {
+  position: absolute;
+  top: 10px; right: 10px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #9CA3AF;
+  font-size: 16px;
+  padding: 2px;
+  border-radius: 4px;
+}
+.ai-ticket-card .ticket-remove:hover { background: #F3F4F6; color: #EF4444; }
+
+/* 에픽 선택 */
+.ai-epic-select {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 6px 10px;
+  border: 1px solid #D1D5DB;
+  border-radius: 6px;
+  font-size: 12px;
+  color: #374151;
+  background: #fff;
+}
+
+/* 패널 하단 버튼 */
+.panel-footer {
+  padding: 16px 24px;
+  border-top: 1px solid #E5E7EB;
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  position: sticky;
+  bottom: 0;
+  background: #fff;
+  border-radius: 0 0 12px 12px;
+}
+.btn-primary {
+  background: #7C3AED;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 9px 20px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.btn-primary:hover { background: #6D28D9; }
+.btn-primary:disabled { background: #9CA3AF; cursor: not-allowed; }
+.btn-secondary {
+  background: #fff;
+  color: #374151;
+  border: 1px solid #D1D5DB;
+  border-radius: 6px;
+  padding: 9px 20px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.btn-secondary:hover { background: #F9FAFB; }
+
+/* 결과 성공 메시지 */
+.ai-result-success {
+  background: #D1FAE5;
+  border: 1px solid #6EE7B7;
+  border-radius: 8px;
+  padding: 14px 16px;
+  color: #065F46;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ai-result-error {
+  background: #FEE2E2;
+  border: 1px solid #FCA5A5;
+  border-radius: 8px;
+  padding: 14px 16px;
+  color: #991B1B;
+  font-size: 14px;
+}
+
+/* 역할별 색상 */
+.role-기획 { color: #1E40AF; }
+.role-디자인 { color: #9D174D; }
+.role-개발 { color: #065F46; }
+.role-QA { color: #92400E; }
+.badge-기획 { background: #DBEAFE; color: #1E40AF; }
+.badge-디자인 { background: #FCE7F3; color: #9D174D; }
+.badge-개발 { background: #D1FAE5; color: #065F46; }
+.badge-QA { background: #FEF3C7; color: #92400E; }

@@ -1,0 +1,45 @@
+{
+  "manifest_version": 3,
+  "name": "Jira AI 통합 도우미",
+  "version": "1.0.0",
+  "description": "Jira 기획 문서 AI 분석으로 직무별 티켓 자동 생성 + Release 시 Confluence 요약 페이지 자동 작성.",
+  "permissions": ["storage", "activeTab", "scripting", "alarms", "cookies"],
+  "host_permissions": [
+    "https://*.atlassian.net/*",
+    "https://*.atlassianusercontent.com/*",
+    "https://*.jira.com/*",
+    "https://api.media.atlassian.com/*",
+    "https://*.media.atlassian.com/*",
+    "https://media.atlassian.com/*",
+    "https://docs.google.com/*",
+    "https://sheets.googleapis.com/*",
+    "https://www.googleapis.com/*",
+    "https://oauth2.googleapis.com/*",
+    "https://api.anthropic.com/*"
+  ],
+  "background": {
+    "service_worker": "background/service-worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://*.atlassian.net/*", "https://*.jira.com/*"],
+      "js": ["content/content.js"],
+      "css": ["content/content.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "options_page": "options/options.html",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
