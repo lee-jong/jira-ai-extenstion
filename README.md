@@ -218,38 +218,20 @@ jira-ai-extension/
 
 ## 화면 캡처 (결과)
 
-### 시나리오 1 — 기획 PDF
+### 업무 분배 시나리오
 
-**1. 기획 이슈**
+![1](./sample-image/01-jira-issue.png)
 
-![기획 이슈](./sample-image/01-jira-issue.png)
+![2](./sample-image/02-ai-button.png)
 
-**2. AI 업무 배분 버튼**
+![3](./sample-image/03-analyzing.png)
 
-![AI 업무 배분 버튼](./sample-image/02-ai-button.png)
+![4](./sample-image/04-result-preview.png)
 
-**3. AI 분석 중**
+![5](./sample-image/05-ticket-list.png)
 
-![AI 분석 중](./sample-image/03-analyzing.png)
+![6](./sample-image/06-tickets-created.png)
 
-**4. 티켓 미리보기**
+![7](./sample-image/07-release-page.png)
 
-![티켓 미리보기](./sample-image/04-result-preview.png)
-
-**5. 그룹별 티켓 목록**
-
-![그룹별 티켓 목록](./sample-image/05-ticket-list.png)
-
-**6. 티켓 생성 완료**
-
-![티켓 생성 완료](./sample-image/06-tickets-created.png)
-
-### 시나리오 3 — Release · Confluence
-
-**7. Release 페이지**
-
-![Release 페이지](./sample-image/07-release-page.png)
-
-**8. Confluence 요약**
-
-![Confluence 요약](./sample-image/08-confluence-summary.png)
+![8](./sample-image/08-confluence-summary.png)
