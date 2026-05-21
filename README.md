@@ -222,16 +222,14 @@ jira-ai-extension/
 
 ![1](./sample-image/01-jira-issue.png)
 
-![2](./sample-image/02-ai-button.png)
+![2](./sample-image/03-analyzing.png)
 
-![3](./sample-image/03-analyzing.png)
+![3](./sample-image/04-result-preview.png)
 
-![4](./sample-image/04-result-preview.png)
+![4](./sample-image/05-ticket-list.png)
 
-![5](./sample-image/05-ticket-list.png)
+![5](./sample-image/06-tickets-created.png)
 
-![6](./sample-image/06-tickets-created.png)
+![6](./sample-image/07-release-page.png)
 
-![7](./sample-image/07-release-page.png)
-
-![8](./sample-image/08-confluence-summary.png)
+![7](./sample-image/08-confluence-summary.png)
